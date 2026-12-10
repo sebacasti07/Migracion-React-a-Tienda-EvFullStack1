@@ -5396,10 +5396,13 @@ canvas,
     width: auto;
   }
 
-  .cuadro-cuenta > .enlace-cuenta {
+  .cuadro-cuenta > .enlace-cuenta,
+  .cuadro-cuenta > button.enlace-cuenta.boton-cerrar-sesion {
     font-size: 0.68rem;
+    letter-spacing: 1px;
+    line-height: 1.2;
     max-width: 100%;
-    padding: 4px 7px;
+    padding: 5px 12px;
   }
 
   .cuadro-cuenta .saludo-cuenta {
@@ -5621,8 +5624,11 @@ canvas,
     padding: 5px 6px;
   }
 
-  .cuadro-cuenta > .enlace-cuenta {
+  .cuadro-cuenta > .enlace-cuenta,
+  .cuadro-cuenta > button.enlace-cuenta.boton-cerrar-sesion {
     font-size: 0.62rem;
+    letter-spacing: 1px;
+    line-height: 1.2;
     padding: 3px 5px;
   }
 
@@ -5678,6 +5684,12 @@ canvas,
   .admin-dashboard .row:first-child > [class*="col-"] {
     flex: 0 0 100%;
     max-width: 100%;
+  }
+}
+
+@media (max-width: 640px) {
+  .cuadro-cuenta > button.enlace-cuenta.boton-cerrar-sesion {
+    padding: 5px 8px;
   }
 }
 
