@@ -98,5 +98,6 @@ describe("Cliente HTTP (axios)", () => {
   it("mensajeError distingue entre servidor caído y error con mensaje", () => {
     expect(mensajeError({})).toContain("No se pudo conectar");
     expect(mensajeError({ response: { data: { error: "Stock insuficiente" } } })).toBe("Stock insuficiente");
+    expect(mensajeError({ response: { data: { mensaje: "Stock insuficiente para el producto" } } })).toBe("Stock insuficiente para el producto");
   });
 });

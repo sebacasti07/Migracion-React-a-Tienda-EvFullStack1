@@ -69,7 +69,8 @@ export function mensajeError(error, porDefecto = "Ocurrió un error inesperado."
   if (!error?.response) {
     return "No se pudo conectar con el servidor. Revisa que el backend esté encendido.";
   }
-  return error.response.data?.error || porDefecto;
+  // Los errores generales vienen como { error }, los de stock de Webpay como { mensaje }
+  return error.response.data?.error || error.response.data?.mensaje || porDefecto;
 }
 
 export default cliente;
