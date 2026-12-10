@@ -6,10 +6,12 @@ import DetalleOrden from "../DetalleOrden";
 import { useConfirmacion } from "./DialogoConfirmacion";
 import Cargando from "../Cargando";
 import { COLOR_ESTADO, ESTADOS_ORDEN as ESTADOS, NOMBRE_ESTADO, formatearFecha } from "../../utils/ordenes";
+import { useTranslation } from "../../context/LanguageContext";
 
 // Órdenes: ADMIN y VENDEDOR ven la lista y el detalle (GET /api/v1/ordenes).
 // Solo ADMIN (puedeEditar) cambia el estado o elimina.
 function AdminOrdenes({ puedeEditar, recargarCatalogo }) {
+  const { t, language } = useTranslation();
   const [ordenes, setOrdenes] = useState([]);
   const [seleccionada, setSeleccionada] = useState(null);
   const [cargando, setCargando] = useState(true);
@@ -45,7 +47,11 @@ function AdminOrdenes({ puedeEditar, recargarCatalogo }) {
       try {
         const actualizada = await ordenesApi.cambiarEstado(orden.id, estado);
         setSeleccionada(actualizada);
-        setAviso({ tipo: "success", texto: `Orden #${orden.id} marcada como ${NOMBRE_ESTADO[estado]}.` });
+        setAviso({
+          tipo: "success",
+          texto: "Orden #{id} marcada como {estado}.",
+          valores: { id: orden.id, estado: NOMBRE_ESTADO[estado] }
+        });
         await cargar();
         if (estado === "CANCELADA") recargarCatalogo?.();
       } catch (e) {
@@ -53,14 +59,14 @@ function AdminOrdenes({ puedeEditar, recargarCatalogo }) {
       }
     };
     if (estado === "CANCELADA") {
-      confirmar(`¿Cancelar la orden #${orden.id}? Se devolverá el stock.`, ejecutar, true);
+      confirmar(t("¿Cancelar la orden #{id}? Se devolverá el stock.", { id: orden.id }), ejecutar, true);
     } else {
       ejecutar();
     }
   }
 
   function eliminar(orden) {
-    confirmar(`¿Eliminar la orden #${orden.id}?`, async () => {
+    confirmar(t("¿Eliminar la orden #{id}?", { id: orden.id }), async () => {
       try {
         await ordenesApi.eliminar(orden.id);
         setSeleccionada(null);
@@ -73,41 +79,41 @@ function AdminOrdenes({ puedeEditar, recargarCatalogo }) {
     }, true);
   }
 
-  if (cargando) return <Cargando texto="Cargando órdenes..." />;
+  if (cargando) return <Cargando texto={t("Cargando órdenes...")} />;
 
   return (
     <div>
-      <h3>Órdenes ({ordenes.length})</h3>
-      {aviso && <div className={`alert alert-${aviso.tipo} py-2`} role="status">{aviso.texto}</div>}
+      <h3>{t("Órdenes ({cantidad})", { cantidad: ordenes.length })}</h3>
+      {aviso && <div className={`alert alert-${aviso.tipo} py-2`} role="status">{t(aviso.texto, aviso.valores)}</div>}
       <div className="table-responsive">
         <table className="table table-hover align-middle">
           <thead>
             <tr>
-              <th>N°</th>
-              <th>Fecha</th>
-              <th>Cliente</th>
-              <th>Comuna</th>
-              <th className="text-end">Total</th>
-              <th>Estado</th>
-              <th className="text-end">Acciones</th>
+              <th>{t("N°")}</th>
+              <th>{t("Fecha")}</th>
+              <th>{t("Cliente")}</th>
+              <th>{t("Comuna")}</th>
+              <th className="text-end">{t("Total")}</th>
+              <th>{t("Estado")}</th>
+              <th className="text-end">{t("Acciones")}</th>
             </tr>
           </thead>
           <tbody>
             {ordenes.map((o) => (
               <tr key={o.id}>
                 <td>#{o.id}</td>
-                <td>{formatearFecha(o.fecha)}</td>
+                <td>{formatearFecha(o.fecha, language)}</td>
                 <td>{o.nombre} {o.apellidos}</td>
                 <td>{o.comuna}</td>
                 <td className="text-end">{formatearPrecio(o.total)}</td>
-                <td><span className={`badge ${COLOR_ESTADO[o.estado]}`}>{NOMBRE_ESTADO[o.estado]}</span></td>
+                <td><span className={`badge ${COLOR_ESTADO[o.estado]}`}>{t(NOMBRE_ESTADO[o.estado])}</span></td>
                 <td className="text-end">
-                  <button type="button" className="btn btn-sm btn-outline-info" onClick={() => verDetalle(o.id)}>Ver detalle</button>
+                  <button type="button" className="btn btn-sm btn-outline-info" onClick={() => verDetalle(o.id)}>{t("Ver detalle")}</button>
                 </td>
               </tr>
             ))}
             {ordenes.length === 0 && (
-              <tr><td colSpan={7} className="text-secondary">Todavía no hay órdenes.</td></tr>
+              <tr><td colSpan={7} className="text-secondary">{t("Todavía no hay órdenes.")}</td></tr>
             )}
           </tbody>
         </table>
@@ -119,25 +125,25 @@ function AdminOrdenes({ puedeEditar, recargarCatalogo }) {
           onClick={(e) => e.target === e.currentTarget && setSeleccionada(null)}
           onKeyDown={(e) => e.key === "Escape" && setSeleccionada(null)}
         >
-          <div className="card card-body detalle-admin detalle-admin--ancho" role="dialog" aria-modal="true" aria-label={`Detalle orden ${seleccionada.id}`}>
+          <div className="card card-body detalle-admin detalle-admin--ancho" role="dialog" aria-modal="true" aria-label={t("Orden #{id}", { id: seleccionada.id })}>
             <DetalleOrden orden={seleccionada} />
             {puedeEditar && seleccionada.estado !== "CANCELADA" && (
               <div className="d-flex flex-wrap align-items-center gap-2 mb-3">
-                <label htmlFor="estado-orden" className="me-1">Cambiar estado:</label>
+                <label htmlFor="estado-orden" className="me-1">{t("Cambiar estado:")}</label>
                 <select
                   id="estado-orden"
                   className="form-select form-select-sm w-auto"
                   value={seleccionada.estado}
                   onChange={(e) => cambiarEstado(seleccionada, e.target.value)}
                 >
-                  {ESTADOS.map((est) => <option key={est} value={est}>{NOMBRE_ESTADO[est]}</option>)}
+                  {ESTADOS.map((est) => <option key={est} value={est}>{t(NOMBRE_ESTADO[est])}</option>)}
                 </select>
               </div>
             )}
             <div className="d-flex gap-2">
-              <button type="button" className="btn btn-warning" autoFocus onClick={() => setSeleccionada(null)}>Cerrar</button>
+              <button type="button" className="btn btn-warning" autoFocus onClick={() => setSeleccionada(null)}>{t("Cerrar")}</button>
               {puedeEditar && (
-                <button type="button" className="btn btn-outline-danger" onClick={() => eliminar(seleccionada)}>Eliminar orden</button>
+                <button type="button" className="btn btn-outline-danger" onClick={() => eliminar(seleccionada)}>{t("Eliminar orden")}</button>
               )}
             </div>
           </div>

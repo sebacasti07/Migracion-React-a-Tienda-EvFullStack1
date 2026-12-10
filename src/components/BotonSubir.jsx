@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
+import { useTranslation } from "../context/LanguageContext";
 
 function BotonSubir() {
+  const { t } = useTranslation();
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
@@ -21,9 +23,9 @@ function BotonSubir() {
       className="boton-subir"
       type="button"
       onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-      aria-label="Volver arriba"
+      aria-label={t("Volver arriba")}
     >
-      ↑ Subir
+      ↑ {t("Subir")}
     </button>
   );
 }

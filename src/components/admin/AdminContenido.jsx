@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useConfirmacion } from "./DialogoConfirmacion";
+import { useTranslation } from "../../context/LanguageContext";
 
 const articuloVacio = {
   slug: "",
@@ -11,6 +12,7 @@ const articuloVacio = {
 // Blogs y textos del sitio (Nosotros y Contacto). Solo ADMIN.
 // Este contenido sigue guardándose en el navegador (no forma parte del modelo de la tienda).
 function AdminContenido({ seccion, articulos, guardarArticulos, contenido, guardarContenido }) {
+  const { t } = useTranslation();
   const [articuloForm, setArticuloForm] = useState(articuloVacio);
   const [subseccionSitio, setSubseccionSitio] = useState("nosotros");
   const [aviso, setAviso] = useState("");
@@ -43,7 +45,7 @@ function AdminContenido({ seccion, articulos, guardarArticulos, contenido, guard
 
     const nuevoArticulo = { slug, titulo, resumen, parrafos };
     if (articuloForm.slugOriginal) {
-      confirmar("¿Estás seguro de guardar los cambios del artículo?", () => {
+      confirmar(t("¿Estás seguro de guardar los cambios del artículo?"), () => {
         guardarArticulos(articulos.map((articulo) =>
           articulo.slug === articuloForm.slugOriginal ? nuevoArticulo : articulo
         ));
@@ -59,7 +61,7 @@ function AdminContenido({ seccion, articulos, guardarArticulos, contenido, guard
   }
 
   function eliminarArticulo(slug) {
-    confirmar("¿Estás seguro de eliminar este artículo?", () => {
+    confirmar(t("¿Estás seguro de eliminar este artículo?"), () => {
       guardarArticulos(articulos.filter((articulo) => articulo.slug !== slug));
       setArticuloForm((actual) => actual.slugOriginal === slug ? articuloVacio : actual);
       setAviso("Artículo eliminado.");
@@ -77,32 +79,32 @@ function AdminContenido({ seccion, articulos, guardarArticulos, contenido, guard
     return (
       <div className="admin-contenido">
         <div>
-          <h3>{articuloForm.slugOriginal ? "Editar artículo" : "Crear artículo"}</h3>
+          <h3>{t(articuloForm.slugOriginal ? "Editar artículo" : "Crear artículo")}</h3>
           <form className="formulario-admin" onSubmit={guardarArticulo}>
-            <label htmlFor="admin-blog-slug">Identificador URL (sin espacios)</label>
+            <label htmlFor="admin-blog-slug">{t("Identificador URL (sin espacios)")}</label>
             <input id="admin-blog-slug" value={articuloForm.slug} onChange={(e) => actualizarCampo("slug", e.target.value)} required />
-            <label htmlFor="admin-blog-titulo">Título</label>
+            <label htmlFor="admin-blog-titulo">{t("Título")}</label>
             <input id="admin-blog-titulo" value={articuloForm.titulo} onChange={(e) => actualizarCampo("titulo", e.target.value)} required />
-            <label htmlFor="admin-blog-resumen">Resumen</label>
+            <label htmlFor="admin-blog-resumen">{t("Resumen")}</label>
             <textarea id="admin-blog-resumen" value={articuloForm.resumen} onChange={(e) => actualizarCampo("resumen", e.target.value)} required />
-            <label htmlFor="admin-blog-parrafos">Contenido (un párrafo por línea)</label>
+            <label htmlFor="admin-blog-parrafos">{t("Contenido (un párrafo por línea)")}</label>
             <textarea id="admin-blog-parrafos" value={articuloForm.parrafosTexto} onChange={(e) => actualizarCampo("parrafosTexto", e.target.value)} required />
             <div className="acciones-admin">
-              <button type="submit">{articuloForm.slugOriginal ? "Guardar cambios" : "Crear artículo"}</button>
-              {articuloForm.slugOriginal && <button type="button" className="boton-secundario-admin" onClick={() => setArticuloForm(articuloVacio)}>Cancelar</button>}
+              <button type="submit">{t(articuloForm.slugOriginal ? "Guardar cambios" : "Crear artículo")}</button>
+              {articuloForm.slugOriginal && <button type="button" className="boton-secundario-admin" onClick={() => setArticuloForm(articuloVacio)}>{t("Cancelar")}</button>}
             </div>
           </form>
         </div>
         <div>
-          <h3>Artículos ({articulos.length})</h3>
-          {aviso && <p className="mensaje-admin" role="status">{aviso}</p>}
+          <h3>{t("Artículos ({cantidad})", { cantidad: articulos.length })}</h3>
+          {aviso && <p className="mensaje-admin" role="status">{t(aviso)}</p>}
           <ul className="lista-admin">
             {articulos.map((articulo) => (
               <li key={articulo.slug}>
-                <span>{articulo.titulo}</span>
+                <span>{t(articulo.titulo)}</span>
                 <div className="acciones-admin">
-                  <button type="button" onClick={() => editarArticulo(articulo)}>Editar</button>
-                  <button type="button" className="boton-eliminar-admin" onClick={() => eliminarArticulo(articulo.slug)}>Eliminar</button>
+                  <button type="button" onClick={() => editarArticulo(articulo)}>{t("Editar")}</button>
+                  <button type="button" className="boton-eliminar-admin" onClick={() => eliminarArticulo(articulo.slug)}>{t("Eliminar")}</button>
                 </div>
               </li>
             ))}
@@ -116,18 +118,18 @@ function AdminContenido({ seccion, articulos, guardarArticulos, contenido, guard
   return (
     <div className="admin-sitio">
       <div className="pestanas-admin">
-        <button type="button" className={subseccionSitio === "nosotros" ? "pestana-admin activa" : "pestana-admin"} onClick={() => setSubseccionSitio("nosotros")}>Nosotros</button>
-        <button type="button" className={subseccionSitio === "contacto" ? "pestana-admin activa" : "pestana-admin"} onClick={() => setSubseccionSitio("contacto")}>Contacto</button>
+        <button type="button" className={subseccionSitio === "nosotros" ? "pestana-admin activa" : "pestana-admin"} onClick={() => setSubseccionSitio("nosotros")}>{t("Nosotros")}</button>
+        <button type="button" className={subseccionSitio === "contacto" ? "pestana-admin activa" : "pestana-admin"} onClick={() => setSubseccionSitio("contacto")}>{t("Contacto")}</button>
       </div>
       {subseccionSitio === "nosotros" ? (
         <div className="formulario-admin formulario-sitio">
-          <label htmlFor="admin-nosotros-titulo">Título</label>
+          <label htmlFor="admin-nosotros-titulo">{t("Título")}</label>
           <input id="admin-nosotros-titulo" value={contenido.nosotros.titulo} onChange={(e) => actualizarSitio("nosotros", "titulo", e.target.value)} />
-          <label htmlFor="admin-nosotros-subtitulo">Subtítulo</label>
+          <label htmlFor="admin-nosotros-subtitulo">{t("Subtítulo")}</label>
           <input id="admin-nosotros-subtitulo" value={contenido.nosotros.subtitulo} onChange={(e) => actualizarSitio("nosotros", "subtitulo", e.target.value)} />
           {contenido.nosotros.parrafos.map((parrafo, index) => (
             <div key={index}>
-              <label htmlFor={`admin-nosotros-parrafo-${index}`}>Texto {index + 1}</label>
+              <label htmlFor={`admin-nosotros-parrafo-${index}`}>{t("Texto {numero}", { numero: index + 1 })}</label>
               <textarea id={`admin-nosotros-parrafo-${index}`} value={parrafo} onChange={(e) => {
                 const parrafos = [...contenido.nosotros.parrafos];
                 parrafos[index] = e.target.value;
@@ -135,7 +137,7 @@ function AdminContenido({ seccion, articulos, guardarArticulos, contenido, guard
               }} />
             </div>
           ))}
-          <p className="nota-login">Los cambios se guardan mientras editas.</p>
+          <p className="nota-login">{t("Los cambios se guardan mientras editas.")}</p>
         </div>
       ) : (
         <div className="formulario-admin formulario-sitio">
@@ -148,11 +150,11 @@ function AdminContenido({ seccion, articulos, guardarArticulos, contenido, guard
             ["mapaUrl", "URL para insertar el mapa"]
           ].map(([campo, titulo]) => (
             <div key={campo}>
-              <label htmlFor={`admin-contacto-${campo}`}>{titulo}</label>
+              <label htmlFor={`admin-contacto-${campo}`}>{t(titulo)}</label>
               <input id={`admin-contacto-${campo}`} value={contenido.contacto[campo]} onChange={(e) => actualizarSitio("contacto", campo, e.target.value)} />
             </div>
           ))}
-          <p className="nota-login">Los cambios se guardan mientras editas.</p>
+          <p className="nota-login">{t("Los cambios se guardan mientras editas.")}</p>
         </div>
       )}
     </div>

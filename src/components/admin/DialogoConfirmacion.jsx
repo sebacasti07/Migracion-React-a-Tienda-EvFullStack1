@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "../../context/LanguageContext";
 
 // Hook para pedir confirmación antes de una acción (editar, eliminar, etc.)
 // eslint-disable-next-line react-refresh/only-export-components
@@ -25,6 +26,7 @@ export function useConfirmacion() {
 }
 
 function DialogoConfirmacion({ mensaje, esEliminacion, onCancelar, onAceptar }) {
+  const { t } = useTranslation();
   return (
     <div
       className="confirmacion-admin-overlay"
@@ -60,14 +62,14 @@ function DialogoConfirmacion({ mensaje, esEliminacion, onCancelar, onAceptar }) 
         <span className="confirmacion-admin-icono" aria-hidden="true">
           {esEliminacion ? "!" : "?"}
         </span>
-        <h3 id="confirmacion-admin-titulo">¿Confirmas esta acción?</h3>
-        <p id="confirmacion-admin-mensaje">{mensaje}</p>
+        <h3 id="confirmacion-admin-titulo">{t("¿Confirmas esta acción?")}</h3>
+        <p id="confirmacion-admin-mensaje">{t(mensaje)}</p>
         <div className="confirmacion-admin-acciones">
           <button type="button" className="confirmacion-admin-cancelar" autoFocus onClick={onCancelar}>
-            Cancelar
+            {t("Cancelar")}
           </button>
           <button type="button" className="confirmacion-admin-aceptar" onClick={onAceptar}>
-            {esEliminacion ? "Sí, eliminar" : "Sí, continuar"}
+            {t(esEliminacion ? "Sí, eliminar" : "Sí, continuar")}
           </button>
         </div>
       </div>

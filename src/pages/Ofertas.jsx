@@ -4,6 +4,7 @@ import Cargando from "../components/Cargando";
 import { productosApi } from "../api/servicios";
 import { mensajeError } from "../api/cliente";
 import { useAuth } from "../context/AuthContext";
+import { useTranslation } from "../context/LanguageContext";
 
 // Productos en oferta: GET /api/v1/productos/ofertas
 function Ofertas({ agregarAlCarrito }) {
@@ -11,6 +12,7 @@ function Ofertas({ agregarAlCarrito }) {
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState("");
   const { puede, autenticado } = useAuth();
+  const { t } = useTranslation();
 
   useEffect(() => {
     productosApi
@@ -22,14 +24,14 @@ function Ofertas({ agregarAlCarrito }) {
 
   return (
     <section className="pagina-productos">
-      <h2>Ofertas</h2>
+      <h2>{t("Ofertas")}</h2>
       <p className="descripcion-seccion">
-        ¡Aprovecha nuestras ofertas especiales de CYBER! Precios rebajados por tiempo limitado.
+        {t("¡Aprovecha nuestras ofertas especiales de CYBER! Precios rebajados por tiempo limitado.")}
       </p>
 
-      {error && <div className="alert alert-danger" role="alert">{error}</div>}
+      {error && <div className="alert alert-danger" role="alert">{t(error)}</div>}
       {cargando ? (
-        <Cargando texto="Cargando ofertas..." />
+        <Cargando texto={t("Cargando ofertas...")} />
       ) : (
         !error && (
           <ListaProductos

@@ -1,4 +1,5 @@
 import Producto from "./Producto";
+import { useTranslation } from "../context/LanguageContext";
 
 const precioDe = (producto) => producto.precioFinal ?? producto.precio;
 
@@ -10,6 +11,7 @@ function ListaProductos({
   ordenPrecio = "desc",
   mostrarAgregar = true
 }) {
+  const { t } = useTranslation();
   const consulta = busqueda.trim().toLocaleLowerCase();
   const productosFiltrados = (categoria
     ? productos.filter((producto) => producto.categoria === categoria)
@@ -29,7 +31,7 @@ function ListaProductos({
           mostrarAgregar={mostrarAgregar}
         />
       )) : (
-        <p role="status">No hay productos en esta categoría.</p>
+        <p role="status">{t("No hay productos en esta categoría.")}</p>
       )}
     </div>
   );

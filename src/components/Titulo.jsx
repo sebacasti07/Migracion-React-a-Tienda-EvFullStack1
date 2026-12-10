@@ -1,6 +1,9 @@
+import { useTranslation } from "../context/LanguageContext";
+
 function Titulo() {
+  const { t } = useTranslation();
   return (
-    <h1>Mi Tienda En Linea</h1>
+    <h1>{t("Mi Tienda En Línea")}</h1>
   );
 }
 

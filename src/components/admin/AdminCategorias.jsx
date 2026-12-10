@@ -2,11 +2,13 @@ import { useState } from "react";
 import { categoriasApi } from "../../api/servicios";
 import { mensajeError } from "../../api/cliente";
 import { useConfirmacion } from "./DialogoConfirmacion";
+import { useTranslation } from "../../context/LanguageContext";
 
 const vacia = { nombre: "", descripcion: "" };
 
 // Mantenedor de categorías (solo ADMIN): /api/v1/categorias
 function AdminCategorias({ catalogo }) {
+  const { t } = useTranslation();
   const { categorias, productos, recargar } = catalogo;
   const [form, setForm] = useState(vacia);
   const [aviso, setAviso] = useState(null);
@@ -31,7 +33,7 @@ function AdminCategorias({ catalogo }) {
   }
 
   function eliminar(categoria) {
-    confirmar(`¿Eliminar la categoría "${categoria.nombre}"?`, async () => {
+    confirmar(t("¿Eliminar la categoría \"{nombre}\"?", { nombre: categoria.nombre }), async () => {
       try {
         await categoriasApi.eliminar(categoria.id);
         setAviso({ tipo: "success", texto: "Categoría eliminada." });
@@ -45,30 +47,30 @@ function AdminCategorias({ catalogo }) {
   return (
     <div className="admin-contenido">
       <div>
-        <h3>{form.id ? "Editar categoría" : "Crear categoría"}</h3>
+        <h3>{t(form.id ? "Editar categoría" : "Crear categoría")}</h3>
         <form className="formulario-admin" onSubmit={guardar} noValidate>
-          <label htmlFor="ac-nombre">Nombre</label>
+          <label htmlFor="ac-nombre">{t("Nombre")}</label>
           <input id="ac-nombre" value={form.nombre} maxLength={60} required
             onChange={(e) => setForm((a) => ({ ...a, nombre: e.target.value }))} />
-          <label htmlFor="ac-descripcion">Descripción</label>
+          <label htmlFor="ac-descripcion">{t("Descripción")}</label>
           <textarea id="ac-descripcion" value={form.descripcion ?? ""} maxLength={255}
             onChange={(e) => setForm((a) => ({ ...a, descripcion: e.target.value }))} />
           <div className="acciones-admin">
-            <button type="submit">{form.id ? "Guardar cambios" : "Crear categoría"}</button>
-            {form.id && <button type="button" className="boton-secundario-admin" onClick={() => setForm(vacia)}>Cancelar</button>}
+            <button type="submit">{t(form.id ? "Guardar cambios" : "Crear categoría")}</button>
+            {form.id && <button type="button" className="boton-secundario-admin" onClick={() => setForm(vacia)}>{t("Cancelar")}</button>}
           </div>
         </form>
       </div>
       <div>
-        <h3>Categorías ({categorias.length})</h3>
-        {aviso && <div className={`alert alert-${aviso.tipo} py-2`} role="status">{aviso.texto}</div>}
+        <h3>{t("Categorías ({cantidad})", { cantidad: categorias.length })}</h3>
+        {aviso && <div className={`alert alert-${aviso.tipo} py-2`} role="status">{t(aviso.texto)}</div>}
         <ul className="lista-admin">
           {categorias.map((c) => (
             <li key={c.id}>
-              <span>{c.nombre} <small className="text-secondary">({productos.filter((p) => p.categoriaId === c.id).length} productos)</small></span>
+              <span>{t(c.nombre)} <small className="text-secondary">({t("{cantidad} productos", { cantidad: productos.filter((p) => p.categoriaId === c.id).length })})</small></span>
               <div className="acciones-admin">
-                <button type="button" onClick={() => setForm({ ...c, descripcion: c.descripcion ?? "" })}>Editar</button>
-                <button type="button" className="boton-eliminar-admin" onClick={() => eliminar(c)}>Eliminar</button>
+                <button type="button" onClick={() => setForm({ ...c, descripcion: c.descripcion ?? "" })}>{t("Editar")}</button>
+                <button type="button" className="boton-eliminar-admin" onClick={() => eliminar(c)}>{t("Eliminar")}</button>
               </div>
             </li>
           ))}

@@ -4,6 +4,7 @@ import CampoContraseña from "../components/CampoContraseña";
 import { useAuth } from "../context/AuthContext";
 import { mensajeError } from "../api/cliente";
 import { rutaInicialPorRol } from "../utils/permisos";
+import { useTranslation } from "../context/LanguageContext";
 
 // Flujo: el formulario envía correo y contraseña a POST /api/v1/auth/login.
 // El backend responde con el JWT, el refresh token y los datos del usuario (con su rol).
@@ -14,6 +15,7 @@ function Login() {
   const [error, setError] = useState("");
   const [enviando, setEnviando] = useState(false);
   const { iniciarSesion, autenticado, rol } = useAuth();
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const ubicacion = useLocation();
 
@@ -44,47 +46,47 @@ function Login() {
 
   return (
     <div className="pagina-login">
-      <h2>Iniciar sesión</h2>
+      <h2>{t("Iniciar sesión")}</h2>
 
       <form onSubmit={enviar} noValidate>
         <div className="grupo-formulario">
-          <label htmlFor="correo">Correo</label>
+          <label htmlFor="correo">{t("Correo")}</label>
           <input
             id="correo"
             type="email"
             value={correo}
             onChange={(event) => setCorreo(event.target.value)}
-            placeholder="tucorreo@duoc.cl"
+            placeholder={t("tucorreo@duoc.cl")}
             autoComplete="username"
             required
           />
         </div>
 
         <div className="grupo-formulario">
-          <label htmlFor="password">Contraseña</label>
+          <label htmlFor="password">{t("Contraseña")}</label>
           <CampoContraseña
             id="password"
             value={password}
             onChange={(event) => setPassword(event.target.value)}
-            placeholder="Ingresa tu contraseña"
+            placeholder={t("Ingresa tu contraseña")}
             autoComplete="current-password"
             required
           />
         </div>
 
-        {error && <p className="mensaje-error" role="alert">{error}</p>}
+        {error && <p className="mensaje-error" role="alert">{t(error)}</p>}
 
         <button type="submit" disabled={enviando}>
-          {enviando ? "Ingresando..." : "Ingresar"}
+          {enviando ? t("Ingresando...") : t("Ingresar")}
         </button>
       </form>
 
       <div className="nota-login nota-login--cta">
-        <span>¿No tienes cuenta?</span>
-        <Link className="btn-glass-cta btn-glass-cta--auth" to="/registro">Crear usuario</Link>
+        <span>{t("¿No tienes cuenta?")}</span>
+        <Link className="btn-glass-cta btn-glass-cta--auth" to="/registro">{t("Crear usuario")}</Link>
       </div>
       <p className="nota-login">
-        Cuentas de prueba: admin@duoc.cl / Admin1234@ · vendedor@duoc.cl / Vendedor123@ ·
+        {t("Cuentas de prueba:")} admin@duoc.cl / Admin1234@ · vendedor@duoc.cl / Vendedor123@ ·
         cliente@gmail.com / Cliente123@
       </p>
     </div>

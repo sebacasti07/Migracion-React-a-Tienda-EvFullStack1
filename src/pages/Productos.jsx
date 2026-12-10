@@ -5,17 +5,19 @@ import NavbarLateral from "../components/NavbarLateral";
 import Cargando from "../components/Cargando";
 import SelectorOrdenGlass from "../components/SelectorOrdenGlass";
 import { useAuth } from "../context/AuthContext";
+import { useTranslation } from "../context/LanguageContext";
 
 // Catálogo. Los productos llegan desde GET /api/v1/productos (hook useCatalogo en App).
 function Productos({ agregarAlCarrito, catalogo }) {
+  const { t } = useTranslation();
   const { productos = [], categorias = [], cargando, error, recargar } = catalogo ?? {};
   const [searchParams] = useSearchParams();
   const categoria = searchParams.get("categoria");
   const [busqueda, setBusqueda] = useState("");
   const [ordenPrecio, setOrdenPrecio] = useState("desc");
   const opcionesOrden = [
-    { value: "desc", label: "Mayor a menor" },
-    { value: "asc", label: "Menor a mayor" }
+    { value: "desc", label: t("Mayor a menor") },
+    { value: "asc", label: t("Menor a mayor") }
   ];
   const { puede, autenticado } = useAuth();
   // Sin sesión se puede mirar; al agregar se pide iniciar sesión en el carrito
@@ -23,17 +25,17 @@ function Productos({ agregarAlCarrito, catalogo }) {
 
   return (
     <section className="pagina-productos">
-      <h2>{categoria || "Todos nuestros productos"}</h2>
+      <h2>{categoria || t("Todos nuestros productos")}</h2>
 
       <p className="descripcion-seccion">
         {categoria
-          ? `Productos de la categoría ${categoria}.`
-          : "Explora nuestro catálogo de productos."}
+          ? t("Productos de la categoría {categoria}.", { categoria })
+          : t("Explora nuestro catálogo de productos.")}
       </p>
 
       <div className="controles-catalogo">
-        <div className="barra-busqueda-productos">
-          <label htmlFor="buscar-productos">Buscar productos</label>
+        <div className={`barra-busqueda-productos${busqueda ? " expandida" : ""}`}>
+          <label htmlFor="buscar-productos">{t("Buscar productos")}</label>
           <div className="buscador-glass-wrapper">
             <svg
               viewBox="0 0 24 24"
@@ -54,12 +56,12 @@ function Productos({ agregarAlCarrito, catalogo }) {
               type="search"
               value={busqueda}
               onChange={(event) => setBusqueda(event.target.value)}
-              placeholder="Buscar por nombre..."
+              placeholder={t("Buscar por nombre...")}
             />
           </div>
         </div>
         <div className="orden-productos">
-          <label id="orden-precio-etiqueta" htmlFor="orden-precio">Ordenar por</label>
+          <label id="orden-precio-etiqueta" htmlFor="orden-precio">{t("Ordenar por")}</label>
           <SelectorOrdenGlass
             id="orden-precio"
             labelId="orden-precio-etiqueta"
@@ -72,8 +74,8 @@ function Productos({ agregarAlCarrito, catalogo }) {
 
       {error && (
         <div className="alert alert-danger d-flex justify-content-between align-items-center" role="alert">
-          <span>{error}</span>
-          <button type="button" className="btn btn-sm btn-outline-light" onClick={recargar}>Reintentar</button>
+          <span>{t(error)}</span>
+          <button type="button" className="btn btn-sm btn-outline-light" onClick={recargar}>{t("Reintentar")}</button>
         </div>
       )}
 
@@ -81,7 +83,7 @@ function Productos({ agregarAlCarrito, catalogo }) {
         <NavbarLateral productos={productos} categorias={categorias} mostrarCarrito={mostrarAgregar} />
         <div className="productos-catalogo">
           {cargando ? (
-            <Cargando texto="Cargando productos..." />
+            <Cargando texto={t("Cargando productos...")} />
           ) : (
             <ListaProductos
               productos={productos}

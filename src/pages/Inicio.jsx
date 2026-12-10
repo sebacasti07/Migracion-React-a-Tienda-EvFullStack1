@@ -1,23 +1,25 @@
 import videoGamer from "../images/video_gamer.mp4";
 import { useAuth } from "../context/AuthContext";
 import FormularioContacto from "../components/FormularioContacto";
+import { useTranslation } from "../context/LanguageContext";
 
 function Inicio({ contenido }) {
   const { usuario } = useAuth();
+  const { t } = useTranslation();
 
   return (
     <div className="pagina-inicio">
       <section className="bienvenida">
-        <h2>Video de Lanzamiento</h2>
+        <h2>{t("Video de Lanzamiento")}</h2>
         <p>
           {usuario
-            ? `Hola ${usuario.nombre}, conoce nuestra tienda y catálogo de productos.`
-            : "Inicia sesión para comprar en nuestra tienda y revisar tus pedidos."}
+            ? t("Hola {nombre}, conoce nuestra tienda y catálogo de productos.", { nombre: usuario.nombre })
+            : t("Inicia sesión para comprar en nuestra tienda y revisar tus pedidos.")}
         </p>
         <div className="contenedor-video">
           <video
             src={videoGamer}
-            title="Video promocional gamer"
+            title={t("Video promocional gamer")}
             autoPlay
             loop
             muted
@@ -25,19 +27,19 @@ function Inicio({ contenido }) {
             disablePictureInPicture
             preload="auto"
           >
-            Tu navegador no admite la reproducción de video.
+            {t("Tu navegador no admite la reproducción de video.")}
           </video>
         </div>
       </section>
 
       <section id="contacto" className="seccion-contacto">
-        <h2>Contacto</h2>
+        <h2>{t("Contacto")}</h2>
         <div className="informacion-contacto">
           <div>
-            <h3>Visítanos</h3>
-            <p>Dirección: {contenido.contacto.direccion}</p>
+            <h3>{t("Visítanos")}</h3>
+            <p>{t("Dirección:")} {t(contenido.contacto.direccion)}</p>
             <div className="cuadro-redes">
-              <h3>Redes sociales</h3>
+              <h3>{t("Redes sociales")}</h3>
               <a
                 className="boton-red-social"
                 href={contenido.contacto.whatsapp}
@@ -96,7 +98,7 @@ function Inicio({ contenido }) {
           <div className="mapa-contacto">
             <iframe
               src={contenido.contacto.mapaUrl}
-              title="Mapa de nuestra dirección"
+              title={t("Mapa de nuestra dirección")}
               loading="lazy"
             ></iframe>
           </div>

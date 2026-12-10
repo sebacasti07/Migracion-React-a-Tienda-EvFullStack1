@@ -7,6 +7,7 @@ import AdminCategorias from "../components/admin/AdminCategorias";
 import AdminOrdenes from "../components/admin/AdminOrdenes";
 import AdminUsuarios from "../components/admin/AdminUsuarios";
 import AdminContenido from "../components/admin/AdminContenido";
+import { useTranslation } from "../context/LanguageContext";
 
 // ==========================================
 // PANEL INTERNO
@@ -28,19 +29,20 @@ const PESTANAS = [
 
 function Admin({ catalogo, articulos, guardarArticulos, contenido, guardarContenido }) {
   const { rol, usuario, puede } = useAuth();
+  const { t } = useTranslation();
   const visibles = PESTANAS.filter((p) => puede(p.permiso));
   const [seccion, setSeccion] = useState(visibles[0]?.id ?? "resumen");
   const [menuAbierto, setMenuAbierto] = useState(true);
   const [productoParaEditar, setProductoParaEditar] = useState(null);
-  const titulo = rol === ROLES.VENDEDOR ? "Panel del vendedor" : "Panel de administración";
+  const titulo = t(rol === ROLES.VENDEDOR ? "Panel del vendedor" : "Panel de administración");
   const nombreSeccionActiva = PESTANAS.find((p) => p.id === seccion)?.titulo ?? "Resumen";
 
   return (
     <section className="panel-admin">
       <h2 className="admin-titulo">{titulo}<span className="admin-version">V22</span></h2>
       <p className="aviso-demo">
-        Conectado como <strong>{usuario?.nombre}</strong> ({NOMBRE_ROL[rol]}).
-        {rol === ROLES.VENDEDOR && " Tu rol permite revisar productos y órdenes, sin modificarlos."}
+        {t("Conectado como")} <strong>{usuario?.nombre}</strong> ({t(NOMBRE_ROL[rol])}).
+        {rol === ROLES.VENDEDOR && ` ${t("Tu rol permite revisar productos y órdenes, sin modificarlos.")}`}
       </p>
 
       {!menuAbierto && (
@@ -49,12 +51,12 @@ function Admin({ catalogo, articulos, guardarArticulos, contenido, guardarConten
           className="admin-tabs-trigger"
           aria-expanded={menuAbierto}
           aria-controls="admin-tabs-wrapper"
-          aria-label={`Abrir menú de administración. Sección actual: ${nombreSeccionActiva}`}
+          aria-label={t("Abrir menú de administración. Sección actual: {seccion}", { seccion: t(nombreSeccionActiva) })}
           onClick={() => setMenuAbierto(true)}
         >
           <span aria-hidden="true">☰</span>
-          <span>Menú admin ·</span>
-          <strong>{nombreSeccionActiva}</strong>
+          <span>{t("Menú admin ·")}</span>
+          <strong>{t(nombreSeccionActiva)}</strong>
           <span aria-hidden="true">▼</span>
         </button>
       )}
@@ -65,7 +67,7 @@ function Admin({ catalogo, articulos, guardarArticulos, contenido, guardarConten
         aria-hidden={!menuAbierto}
         inert={!menuAbierto}
       >
-        <div className="pestanas-admin" role="tablist" aria-label="Secciones del panel">
+        <div className="pestanas-admin" role="tablist" aria-label={t("Secciones del panel")}>
           {visibles.map(({ id, titulo }) => (
             <button
               type="button"
@@ -79,7 +81,7 @@ function Admin({ catalogo, articulos, guardarArticulos, contenido, guardarConten
                 setMenuAbierto(false);
               }}
             >
-              {titulo}
+              {t(titulo)}
             </button>
           ))}
         </div>
@@ -88,8 +90,8 @@ function Admin({ catalogo, articulos, guardarArticulos, contenido, guardarConten
           className="admin-tabs-collapse"
           aria-expanded={menuAbierto}
           aria-controls="admin-tabs-wrapper"
-          aria-label="Contraer menú de administración"
-          title="Contraer menú"
+          aria-label={t("Contraer menú de administración")}
+          title={t("Contraer menú")}
           onClick={() => setMenuAbierto(false)}
         >
           ▲

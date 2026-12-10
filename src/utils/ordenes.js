@@ -14,6 +14,7 @@ export const COLOR_ESTADO = {
   CANCELADA: "bg-secondary"
 };
 
-export function formatearFecha(fecha) {
-  return new Date(fecha).toLocaleString("es-CL", { dateStyle: "medium", timeStyle: "short" });
+export function formatearFecha(fecha, idioma = "es") {
+  const locale = idioma === "en" ? "en-US" : "es-CL";
+  return new Date(fecha).toLocaleString(locale, { dateStyle: "medium", timeStyle: "short" });
 }

@@ -3,6 +3,7 @@ import { ordenesApi, productosApi } from "../../api/servicios";
 import { mensajeError } from "../../api/cliente";
 import { formatearPrecio } from "../../utils/formato";
 import { NOMBRE_ESTADO, formatearFecha } from "../../utils/ordenes";
+import { useTranslation } from "../../context/LanguageContext";
 
 function valorOrden(orden) {
   return Number(orden.total) || 0;
@@ -13,10 +14,11 @@ function contarEstados(ordenes, estados) {
 }
 
 function MiniBarras({ valores = [] }) {
+  const { t } = useTranslation();
   const maximo = Math.max(...valores, 1);
 
   return (
-    <svg className="resumen-mini-grafico resumen-mini-barras" viewBox="0 0 96 48" role="img" aria-label="Tendencia de ventas">
+    <svg className="resumen-mini-grafico resumen-mini-barras" viewBox="0 0 96 48" role="img" aria-label={t("Tendencia de ventas")}>
       {valores.map((valor, indice) => {
         const altura = Math.max((valor / maximo) * 38, 3);
         return (
@@ -35,6 +37,7 @@ function MiniBarras({ valores = [] }) {
 }
 
 function MiniLinea({ valores = [] }) {
+  const { t } = useTranslation();
   const maximo = Math.max(...valores, 1);
   const puntos = valores.map((valor, indice) => {
     const x = valores.length === 1 ? 48 : 5 + (indice * 86) / (valores.length - 1);
@@ -43,7 +46,7 @@ function MiniLinea({ valores = [] }) {
   }).join(" ");
 
   return (
-    <svg className="resumen-mini-grafico resumen-mini-linea" viewBox="0 0 96 48" role="img" aria-label="Tendencia de órdenes">
+    <svg className="resumen-mini-grafico resumen-mini-linea" viewBox="0 0 96 48" role="img" aria-label={t("Tendencia de órdenes")}>
       <polyline points={puntos} />
       {valores.map((valor, indice) => {
         const x = valores.length === 1 ? 48 : 5 + (indice * 86) / (valores.length - 1);
@@ -71,13 +74,14 @@ function curvaSvg(valores, maximo, ancho = 640, alto = 220) {
   }, "");
 }
 
-function sumarVentasPorFecha(ordenes) {
+function sumarVentasPorFecha(ordenes, language = "es") {
+  const locale = language === "en" ? "en-US" : "es-CL";
   const porFecha = new Map();
   ordenes.forEach((orden) => {
     const fecha = new Date(orden.fecha);
     if (Number.isNaN(fecha.getTime())) return;
     const clave = fecha.toISOString().slice(0, 10);
-    const dato = porFecha.get(clave) ?? { label: fecha.toLocaleDateString("es-CL", { day: "2-digit", month: "short" }), valor: 0, ordenes: 0 };
+    const dato = porFecha.get(clave) ?? { label: fecha.toLocaleDateString(locale, { day: "2-digit", month: "short" }), valor: 0, ordenes: 0 };
     dato.valor += valorOrden(orden);
     dato.ordenes += 1;
     porFecha.set(clave, dato);
@@ -125,6 +129,7 @@ function sumarVentasPorCategoria(ordenes, productos, categorias) {
 }
 
 function GraficoVentas({ datos }) {
+  const { t } = useTranslation();
   const [modo, setModo] = useState("fecha");
   const [tooltip, setTooltip] = useState(null);
   const datosGrafico = modo === "fecha" ? datos.fecha : datos.categoria;
@@ -145,24 +150,24 @@ function GraficoVentas({ datos }) {
     <section className="resumen-panel resumen-panel-grafico" aria-labelledby="grafico-ventas-titulo">
       <div className="resumen-panel-cabecera">
         <div>
-          <p className="resumen-etiqueta">RENDIMIENTO</p>
-          <h3 id="grafico-ventas-titulo">Analítica de Ventas y Órdenes</h3>
+          <p className="resumen-etiqueta">{t("RENDIMIENTO")}</p>
+          <h3 id="grafico-ventas-titulo">{t("Analítica de Ventas y Órdenes")}</h3>
         </div>
-        <div className="resumen-filtros" role="group" aria-label="Agrupar analítica">
-          <button type="button" className={modo === "fecha" ? "activo" : ""} aria-pressed={modo === "fecha"} onClick={() => { setModo("fecha"); setTooltip(null); }}>Por Fecha</button>
-          <button type="button" className={modo === "categoria" ? "activo" : ""} aria-pressed={modo === "categoria"} onClick={() => { setModo("categoria"); setTooltip(null); }}>Por Categoría</button>
+        <div className="resumen-filtros" role="group" aria-label={t("Agrupar analítica")}>
+          <button type="button" className={modo === "fecha" ? "activo" : ""} aria-pressed={modo === "fecha"} onClick={() => { setModo("fecha"); setTooltip(null); }}>{t("Por Fecha")}</button>
+          <button type="button" className={modo === "categoria" ? "activo" : ""} aria-pressed={modo === "categoria"} onClick={() => { setModo("categoria"); setTooltip(null); }}>{t("Por Categoría")}</button>
         </div>
       </div>
       {datosGrafico.length === 0 ? (
-        <p className="resumen-vacio">Todavía no hay órdenes para graficar.</p>
+        <p className="resumen-vacio">{t("No hay órdenes para graficar.")}</p>
       ) : (
         <>
-          <div className="resumen-leyenda" aria-label="Series del gráfico">
-            <span><i className="resumen-leyenda-ventas" />Ventas</span>
-            <span><i className="resumen-leyenda-ordenes" />Órdenes</span>
+          <div className="resumen-leyenda" aria-label={t("Series del gráfico")}>
+            <span><i className="resumen-leyenda-ventas" />{t("Ventas")}</span>
+            <span><i className="resumen-leyenda-ordenes" />{t("Órdenes")}</span>
           </div>
           <div className="resumen-grafico-contenedor">
-            <svg className="resumen-grafico" viewBox="0 0 640 240" role="img" aria-label={`Ventas y órdenes agrupadas ${modo === "fecha" ? "por fecha" : "por categoría"}`}>
+            <svg className="resumen-grafico" viewBox="0 0 640 240" role="img" aria-label={t("Ventas y órdenes agrupadas {modo}", { modo: t(modo === "fecha" ? "por fecha" : "por categoría") })}>
               <defs>
                 <linearGradient id="relleno-ventas-resumen" x1="0" x2="0" y1="0" y2="1">
                   <stop offset="0%" stopColor="#f28c00" stopOpacity=".34" />
@@ -185,9 +190,9 @@ function GraficoVentas({ datos }) {
                     onBlur={() => setTooltip(null)}
                   >
                     <circle className="resumen-punto-respaldo" cx={punto.x} cy={punto.y} r="14" />
-                    <circle className="resumen-punto-ventas" cx={punto.x} cy={punto.y} r="4" tabIndex="0" aria-label={`${punto.label}: ventas ${formatearPrecio(punto.valor)}, ${punto.ordenes} órdenes`} />
+                    <circle className="resumen-punto-ventas" cx={punto.x} cy={punto.y} r="4" tabIndex="0" aria-label={t("{etiqueta}: ventas {ventas}, {cantidad} órdenes", { etiqueta: punto.label, ventas: formatearPrecio(punto.valor), cantidad: punto.ordenes })} />
                     <circle className="resumen-punto-ordenes" cx={punto.x} cy={yOrdenes} r="3.5" />
-                    <title>{`${punto.label}: ${formatearPrecio(punto.valor)} · ${punto.ordenes} órdenes`}</title>
+                    <title>{t("{etiqueta}: ventas {ventas}, {cantidad} órdenes", { etiqueta: punto.label, ventas: formatearPrecio(punto.valor), cantidad: punto.ordenes })}</title>
                   </g>
                 );
               })}
@@ -195,8 +200,8 @@ function GraficoVentas({ datos }) {
             {tooltip && (
               <div className="resumen-grafico-tooltip" style={{ left: `${(tooltip.x / 640) * 100}%`, top: `${(tooltip.y / 240) * 100}%` }} role="status">
                 <strong>{tooltip.label}</strong>
-                <span>Ventas: {formatearPrecio(tooltip.valor)}</span>
-                <span>Órdenes: {tooltip.ordenes}</span>
+                <span>{t("Ventas:")} {formatearPrecio(tooltip.valor)}</span>
+                <span>{t("Órdenes:")} {tooltip.ordenes}</span>
               </div>
             )}
           </div>
@@ -210,6 +215,7 @@ function GraficoVentas({ datos }) {
 }
 
 function AdminResumen({ productos = [], categorias = [], puedeEditar = false, onReponer }) {
+  const { t, language } = useTranslation();
   const [ordenes, setOrdenes] = useState([]);
   const [criticos, setCriticos] = useState([]);
   const [error, setError] = useState("");
@@ -231,11 +237,11 @@ function AdminResumen({ productos = [], categorias = [], puedeEditar = false, on
   const porcentajeSaludable = productos.length
     ? Math.round(((productos.length - Math.min(criticos.length, productos.length)) / productos.length) * 100)
     : 100;
-  const ultimasVentas = useMemo(() => sumarVentasPorFecha(ordenes).map((dato) => dato.valor), [ordenes]);
+  const ultimasVentas = useMemo(() => sumarVentasPorFecha(ordenes, language).map((dato) => dato.valor), [ordenes, language]);
   const datosGrafico = useMemo(() => ({
-    fecha: sumarVentasPorFecha(ordenes),
+    fecha: sumarVentasPorFecha(ordenes, language),
     categoria: sumarVentasPorCategoria(ordenes, productos, categorias)
-  }), [ordenes, productos, categorias]);
+  }), [ordenes, productos, categorias, language]);
   const productosPorCategoria = categorias.map((categoria) => ({
     nombre: categoria.nombre,
     cantidad: productos.filter((producto) => String(producto.categoriaId) === String(categoria.id) || producto.categoria === categoria.nombre).length
@@ -252,37 +258,37 @@ function AdminResumen({ productos = [], categorias = [], puedeEditar = false, on
 
   return (
     <div className="admin-resumen">
-      {error && <div className="alert alert-danger" role="alert">{error}</div>}
+      {error && <div className="alert alert-danger" role="alert">{t(error)}</div>}
 
       <div className="row g-3 resumen-kpis">
         <div className="col-12 col-sm-6 col-xl-3">
           <article className="resumen-kpi resumen-kpi-ventas">
-            <div className="resumen-kpi-cabecera"><span>Ventas totales</span><span className="resumen-badge resumen-badge-verde">Activo</span></div>
+            <div className="resumen-kpi-cabecera"><span>{t("Ventas totales")}</span><span className="resumen-badge resumen-badge-verde">{t("Activo")}</span></div>
             <div className="resumen-kpi-cuerpo"><strong>{formatearPrecio(ventas)}</strong><MiniBarras valores={ultimasVentas.slice(-5)} /></div>
-            <p>Ventas no canceladas</p>
+            <p>{t("Ventas no canceladas")}</p>
           </article>
         </div>
         <div className="col-12 col-sm-6 col-xl-3">
           <article className="resumen-kpi resumen-kpi-ordenes">
-            <div className="resumen-kpi-cabecera"><span>Órdenes</span><span className="resumen-badge resumen-badge-naranja">{ordenesCompletadas} completas · {ordenesPendientes} pendientes</span></div>
+            <div className="resumen-kpi-cabecera"><span>{t("Órdenes")}</span><span className="resumen-badge resumen-badge-naranja">{t("{completas} completas · {pendientes} pendientes", { completas: ordenesCompletadas, pendientes: ordenesPendientes })}</span></div>
             <div className="resumen-kpi-cuerpo"><strong>{ordenes.length}</strong><MiniLinea valores={ordenes.slice(-5).map((orden) => valorOrden(orden))} /></div>
-            <p>Actividad registrada</p>
+            <p>{t("Actividad registrada")}</p>
           </article>
         </div>
         <div className="col-12 col-sm-6 col-xl-3">
           <article className="resumen-kpi resumen-kpi-productos">
-            <div className="resumen-kpi-cabecera"><span>Productos en catálogo</span><span className="resumen-kpi-icono" aria-hidden="true">◆</span></div>
+            <div className="resumen-kpi-cabecera"><span>{t("Productos en catálogo")}</span><span className="resumen-kpi-icono" aria-hidden="true">◆</span></div>
             <div className="resumen-kpi-cuerpo"><strong>{productos.length}</strong></div>
-            <span className="resumen-pill-inferior">{categorias.length} categorías activas</span>
+            <span className="resumen-pill-inferior">{t("{cantidad} categorías activas", { cantidad: categorias.length })}</span>
           </article>
         </div>
         <div className="col-12 col-sm-6 col-xl-3">
           <article className="resumen-kpi resumen-kpi-stock">
-            <div className="resumen-kpi-cabecera"><span>Stock crítico</span><span className="resumen-badge resumen-badge-rojo">En riesgo</span></div>
+            <div className="resumen-kpi-cabecera"><span>{t("Stock crítico")}</span><span className="resumen-badge resumen-badge-rojo">{t("En riesgo")}</span></div>
             <div className="resumen-kpi-cuerpo"><strong>{criticos.length}</strong></div>
-            <div className="resumen-salud-stock" role="img" aria-label={`${porcentajeSaludable}% del catálogo sin stock crítico`}>
+            <div className="resumen-salud-stock" role="img" aria-label={t("{porcentaje}% del catálogo sin stock crítico", { porcentaje: porcentajeSaludable })}>
               <div><span style={{ width: `${porcentajeSaludable}%` }} /></div>
-              <small>{porcentajeSaludable}% inventario saludable</small>
+              <small>{t("{porcentaje}% inventario saludable", { porcentaje: porcentajeSaludable })}</small>
             </div>
           </article>
         </div>
@@ -295,19 +301,19 @@ function AdminResumen({ productos = [], categorias = [], puedeEditar = false, on
         <div className="col-12 col-lg-4">
           <section className="resumen-panel resumen-panel-distribucion" aria-labelledby="distribucion-titulo">
             <div className="resumen-panel-cabecera">
-              <div><p className="resumen-etiqueta">INVENTARIO Y FLUJO</p><h3 id="distribucion-titulo">Distribución por Categoría / Estado</h3></div>
+              <div><p className="resumen-etiqueta">{t("INVENTARIO Y FLUJO")}</p><h3 id="distribucion-titulo">{t("Distribución por Categoría / Estado")}</h3></div>
             </div>
-            <h4>Productos por categoría</h4>
+            <h4>{t("Productos por categoría")}</h4>
             {productosPorCategoria.length ? productosPorCategoria.map((categoria) => (
               <div className="resumen-progreso-item" key={categoria.nombre}>
                 <div><span>{categoria.nombre}</span><strong>{categoria.cantidad}</strong></div>
                 <div className="resumen-progreso"><span className="resumen-progreso-categoria" style={{ width: `${(categoria.cantidad / maxCategoria) * 100}%` }} /></div>
               </div>
-            )) : <p className="resumen-vacio">No hay categorías registradas.</p>}
-            <h4 className="resumen-subtitulo-estados">Órdenes por estado</h4>
+            )) : <p className="resumen-vacio">{t("No hay categorías registradas.")}</p>}
+            <h4 className="resumen-subtitulo-estados">{t("Órdenes por estado")}</h4>
             {estados.map(({ estado, cantidad }) => (
               <div className="resumen-progreso-item" key={estado}>
-                <div><span>{NOMBRE_ESTADO[estado] ?? estado}</span><strong>{ordenes.length ? Math.round((cantidad / ordenes.length) * 100) : 0}%</strong></div>
+                <div><span>{t(NOMBRE_ESTADO[estado] ?? estado)}</span><strong>{ordenes.length ? Math.round((cantidad / ordenes.length) * 100) : 0}%</strong></div>
                 <div className="resumen-progreso"><span className={`resumen-progreso-estado resumen-estado-${estado.toLowerCase()}`} style={{ width: `${(cantidad / maxEstado) * 100}%` }} /></div>
               </div>
             ))}
@@ -319,10 +325,10 @@ function AdminResumen({ productos = [], categorias = [], puedeEditar = false, on
         <div className="col-12 col-lg-6">
           <section className="resumen-panel resumen-panel-stock" aria-labelledby="stock-critico-titulo">
             <div className="resumen-panel-cabecera">
-              <div><p className="resumen-etiqueta">ACCIÓN REQUERIDA</p><h3 id="stock-critico-titulo">Productos con stock crítico</h3></div>
+              <div><p className="resumen-etiqueta">{t("ACCIÓN REQUERIDA")}</p><h3 id="stock-critico-titulo">{t("Productos con stock crítico")}</h3></div>
               <span className="resumen-contador-rojo">{criticos.length}</span>
             </div>
-            {criticos.length === 0 ? <p className="resumen-vacio">No hay productos con stock crítico.</p> : (
+            {criticos.length === 0 ? <p className="resumen-vacio">{t("No hay productos con stock crítico.")}</p> : (
               <ul className="resumen-lista-stock">
                 {criticos.map((producto) => {
                   const nivel = Math.min(100, Math.round((Number(producto.stock) / Math.max(Number(producto.stockCritico) * 2, 1)) * 100));
@@ -330,10 +336,10 @@ function AdminResumen({ productos = [], categorias = [], puedeEditar = false, on
                     <li key={producto.id}>
                       <div className="resumen-producto-critico">
                         <div className="resumen-producto-identidad"><span className="resumen-producto-icono" aria-hidden="true">!</span><div><strong>{producto.nombre}</strong><small>{producto.codigo}</small></div></div>
-                        <span className="resumen-badge resumen-badge-rojo">Stock {producto.stock} / crítico {producto.stockCritico}</span>
+                        <span className="resumen-badge resumen-badge-rojo">{t("Stock {stock} / crítico {critico}", { stock: producto.stock, critico: producto.stockCritico })}</span>
                       </div>
                       <div className="resumen-progreso"><span className="resumen-progreso-stock" style={{ width: `${nivel}%` }} /></div>
-                      {puedeEditar && <button type="button" className="resumen-boton-reponer" aria-label={`Reponer stock de ${producto.nombre}`} onClick={() => onReponer?.(producto)}>Reponer</button>}
+                      {puedeEditar && <button type="button" className="resumen-boton-reponer" aria-label={t("Reponer stock de {nombre}", { nombre: producto.nombre })} onClick={() => onReponer?.(producto)}>{t("Reponer")}</button>}
                     </li>
                   );
                 })}
@@ -344,16 +350,16 @@ function AdminResumen({ productos = [], categorias = [], puedeEditar = false, on
         <div className="col-12 col-lg-6">
           <section className="resumen-panel resumen-panel-ordenes" aria-labelledby="ordenes-recientes-titulo">
             <div className="resumen-panel-cabecera">
-              <div><p className="resumen-etiqueta">MOVIMIENTOS</p><h3 id="ordenes-recientes-titulo">Actividad Reciente de Órdenes</h3></div>
+              <div><p className="resumen-etiqueta">{t("MOVIMIENTOS")}</p><h3 id="ordenes-recientes-titulo">{t("Actividad Reciente de Órdenes")}</h3></div>
               <span className="resumen-contador-naranja">{ordenesRecientes.length}</span>
             </div>
-            {ordenesRecientes.length === 0 ? <p className="resumen-vacio">No hay órdenes registradas.</p> : (
+            {ordenesRecientes.length === 0 ? <p className="resumen-vacio">{t("No hay órdenes registradas.")}</p> : (
               <ul className="resumen-lista-ordenes">
                 {ordenesRecientes.map((orden) => (
                   <li key={orden.id}>
                     <span className="resumen-avatar-orden" aria-hidden="true">♙</span>
-                    <div className="resumen-datos-orden"><strong>Orden #{orden.id}</strong><small>{orden.nombre} {orden.apellidos}</small><small>{Number.isNaN(new Date(orden.fecha).getTime()) ? "Fecha no disponible" : formatearFecha(orden.fecha)}</small></div>
-                    <div className="resumen-total-orden"><strong>{formatearPrecio(valorOrden(orden))}</strong><span className={`resumen-estado-pill resumen-estado-${String(orden.estado).toLowerCase()}`}>{NOMBRE_ESTADO[orden.estado] ?? orden.estado}</span></div>
+                    <div className="resumen-datos-orden"><strong>{t("Orden #{id}", { id: orden.id })}</strong><small>{orden.nombre} {orden.apellidos}</small><small>{Number.isNaN(new Date(orden.fecha).getTime()) ? t("Fecha no disponible") : formatearFecha(orden.fecha, language)}</small></div>
+                    <div className="resumen-total-orden"><strong>{formatearPrecio(valorOrden(orden))}</strong><span className={`resumen-estado-pill resumen-estado-${String(orden.estado).toLowerCase()}`}>{t(NOMBRE_ESTADO[orden.estado] ?? orden.estado)}</span></div>
                   </li>
                 ))}
               </ul>

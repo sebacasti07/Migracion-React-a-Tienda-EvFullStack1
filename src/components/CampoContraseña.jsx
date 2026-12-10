@@ -1,7 +1,9 @@
 import { useState } from "react";
+import { useTranslation } from "../context/LanguageContext";
 
 function CampoContraseña(props) {
   const [visible, setVisible] = useState(false);
+  const { t } = useTranslation();
 
   return (
     <div className="campo-password">
@@ -13,7 +15,7 @@ function CampoContraseña(props) {
         aria-pressed={visible}
         onClick={() => setVisible((actual) => !actual)}
       >
-        {visible ? "Ocultar" : "Mostrar"}
+        {t(visible ? "Ocultar" : "Mostrar")}
       </button>
     </div>
   );

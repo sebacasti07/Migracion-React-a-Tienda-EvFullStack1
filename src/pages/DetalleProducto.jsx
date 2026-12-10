@@ -2,10 +2,12 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import PrecioProducto from "../components/PrecioProducto";
 import { productosApi } from "../api/servicios";
+import { useTranslation } from "../context/LanguageContext";
 
 // Detalle de un producto. Si el producto ya está en el catálogo cargado se usa ese;
 // si no (por ejemplo al entrar directo por la URL), se pide a GET /api/v1/productos/{id}.
 function DetalleProducto({ productos = [], agregarAlCarrito, mostrarAgregar = true }) {
+  const { t } = useTranslation();
   const { id } = useParams();
   const enCatalogo = productos.find((producto) => producto.id === Number(id));
   const [desdeApi, setDesdeApi] = useState(null);
@@ -40,15 +42,15 @@ function DetalleProducto({ productos = [], agregarAlCarrito, mostrarAgregar = tr
     return (
       <section className="detalle-producto">
         <Link className="btn-volver-glass" to="/productos">
-          ← Volver a productos
+          ← {t("Volver a productos")}
         </Link>
         {noExiste ? (
           <>
-            <h2>Producto no encontrado</h2>
-            <p>El producto que buscas no está disponible.</p>
+            <h2>{t("Producto no encontrado")}</h2>
+            <p>{t("El producto que buscas no está disponible.")}</p>
           </>
         ) : (
-          <p role="status">Cargando producto...</p>
+          <p role="status">{t("Cargando producto...")}</p>
         )}
       </section>
     );
@@ -57,7 +59,7 @@ function DetalleProducto({ productos = [], agregarAlCarrito, mostrarAgregar = tr
   return (
     <section className="detalle-producto">
       <Link className="btn-volver-glass" to="/productos">
-        ← Volver a productos
+        ← {t("Volver a productos")}
       </Link>
       <div className="detalle-contenido">
         <div
@@ -68,13 +70,13 @@ function DetalleProducto({ productos = [], agregarAlCarrito, mostrarAgregar = tr
             <>
               <img
                 src={producto.imagen}
-                alt={producto.nombre}
+                alt={t(producto.nombre)}
                 style={{ transformOrigin: puntoZoom }}
               />
               <button
                 type="button"
                 className="boton-zoom-producto"
-                aria-label={zoomActivo ? "Reducir imagen del producto" : "Ampliar imagen del producto"}
+                aria-label={t(zoomActivo ? "Reducir imagen del producto" : "Ampliar imagen del producto")}
                 aria-pressed={zoomActivo}
                 onClick={() => setZoomActivo((activo) => !activo)}
               >
@@ -103,7 +105,7 @@ function DetalleProducto({ productos = [], agregarAlCarrito, mostrarAgregar = tr
             <div
               className="imagen-producto-placeholder"
               role="img"
-              aria-label={producto.nombre}
+              aria-label={t(producto.nombre)}
             >
               <span aria-hidden="true">{producto.emoji}</span>
             </div>
@@ -111,18 +113,18 @@ function DetalleProducto({ productos = [], agregarAlCarrito, mostrarAgregar = tr
         </div>
 
         <div className="detalle-informacion">
-          <p className="categoria-producto">{producto.categoria}</p>
-          <h1>{producto.emoji} {producto.nombre}</h1>
+          <p className="categoria-producto">{t(producto.categoria)}</p>
+          <h1>{producto.emoji} {t(producto.nombre)}</h1>
           <h2><PrecioProducto producto={producto} /></h2>
-          <p>{producto.descripcion}</p>
+          <p>{t(producto.descripcion)}</p>
           {producto.stock !== undefined && (
             <p className={producto.stock === 0 ? "text-danger" : "text-secondary"}>
-              {producto.stock === 0 ? "Sin stock" : `Stock disponible: ${producto.stock}`}
+              {producto.stock === 0 ? t("Sin stock") : t("Stock disponible: {stock}", { stock: producto.stock })}
             </p>
           )}
           {agregarAlCarrito && mostrarAgregar && producto.stock !== 0 && (
             <button type="button" onClick={() => agregarAlCarrito(producto)}>
-              Agregar al carrito
+              {t("Agregar al carrito")}
             </button>
           )}
         </div>

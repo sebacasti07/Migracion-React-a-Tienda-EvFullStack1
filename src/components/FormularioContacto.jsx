@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { correoPermitido } from "../utils/validaciones";
+import { useTranslation } from "../context/LanguageContext";
 
 const vacio = { nombre: "", correo: "", mensaje: "" };
 
@@ -17,6 +18,7 @@ export function validarContacto({ nombre, correo, mensaje }) {
 
 // Formulario de contacto (RF-006): valida nombre (máx. 100), correo permitido y mensaje (máx. 500).
 function FormularioContacto() {
+  const { t } = useTranslation();
   const [form, setForm] = useState(vacio);
   const [errores, setErrores] = useState({});
   const [enviado, setEnviado] = useState(false);
@@ -37,26 +39,26 @@ function FormularioContacto() {
 
   return (
     <form id="formularioContacto" className="formulario-contacto" onSubmit={enviar} noValidate>
-      <h3>Escríbenos</h3>
-      <label htmlFor="nombreContacto">Nombre</label>
+      <h3>{t("Escríbenos")}</h3>
+      <label htmlFor="nombreContacto">{t("Nombre")}</label>
       <input id="nombreContacto" name="nombreContacto" maxLength={100} value={form.nombre}
         onChange={(e) => cambiar("nombre", e.target.value)} aria-invalid={Boolean(errores.nombre)} required />
-      <span id="errorNombreContacto" className="mensaje-error">{errores.nombre}</span>
+      <span id="errorNombreContacto" className="mensaje-error">{t(errores.nombre)}</span>
 
-      <label htmlFor="correoContacto">Correo</label>
+      <label htmlFor="correoContacto">{t("Correo")}</label>
       <input id="correoContacto" name="correoContacto" type="email" value={form.correo}
         onChange={(e) => cambiar("correo", e.target.value)} aria-invalid={Boolean(errores.correo)} required />
-      <span id="errorCorreoContacto" className="mensaje-error">{errores.correo}</span>
+      <span id="errorCorreoContacto" className="mensaje-error">{t(errores.correo)}</span>
 
-      <label htmlFor="mensajeContacto">Mensaje</label>
+      <label htmlFor="mensajeContacto">{t("Mensaje")}</label>
       <textarea id="mensajeContacto" name="mensajeContacto" maxLength={500} value={form.mensaje}
         onChange={(e) => cambiar("mensaje", e.target.value)} aria-invalid={Boolean(errores.mensaje)} required />
-      <span id="errorMensajeContacto" className="mensaje-error">{errores.mensaje}</span>
+      <span id="errorMensajeContacto" className="mensaje-error">{t(errores.mensaje)}</span>
       <small className="text-secondary d-block mb-2">{form.mensaje.length}/500 caracteres</small>
 
-      <button type="submit">Enviar mensaje</button>
+      <button type="submit">{t("Enviar mensaje")}</button>
       <p id="mensajeContactoExitoso" className="mensaje-exito" role="status">
-        {enviado ? "¡Gracias! Recibimos tu mensaje y te responderemos pronto." : ""}
+        {enviado ? t("¡Gracias! Recibimos tu mensaje y te responderemos pronto.") : ""}
       </p>
     </form>
   );

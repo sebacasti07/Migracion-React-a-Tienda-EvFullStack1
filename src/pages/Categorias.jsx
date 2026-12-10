@@ -1,15 +1,17 @@
 import { Link } from "react-router-dom";
 import Cargando from "../components/Cargando";
 import { formatearPrecio } from "../utils/formato";
+import { useTranslation } from "../context/LanguageContext";
 
 // Vista de categorías: una tarjeta por categoría con cantidad de productos y precio desde.
 function Categorias({ productos = [], categorias = [], cargando = false }) {
-  if (cargando) return <Cargando texto="Cargando categorías..." />;
+  const { t } = useTranslation();
+  if (cargando) return <Cargando texto={t("Cargando categorías...")} />;
 
   return (
     <section className="pagina-categorias">
-      <h2>Categorías</h2>
-      <p className="descripcion-seccion">Elige una categoría para ver sus productos.</p>
+      <h2>{t("Categorías")}</h2>
+      <p className="descripcion-seccion">{t("Elige una categoría para ver sus productos.")}</p>
 
       <div className="row g-4">
         {categorias.map((categoria) => {
@@ -30,18 +32,18 @@ function Categorias({ productos = [], categorias = [], cargando = false }) {
                   )}
                 </div>
                 <div className="card-body">
-                  <h3 className="card-title h5">{categoria.nombre}</h3>
+                  <h3 className="card-title h5">{t(categoria.nombre)}</h3>
                   <p className="card-text text-secondary mb-1">{categoria.descripcion}</p>
                   <p className="card-text mb-0">
-                    {suyos.length} producto{suyos.length === 1 ? "" : "s"}
-                    {desde !== null && <> · desde <strong>{formatearPrecio(desde)}</strong></>}
+                    {t(suyos.length === 1 ? "{cantidad} producto" : "{cantidad} productos", { cantidad: suyos.length })}
+                    {desde !== null && <> · {t("desde")} <strong>{formatearPrecio(desde)}</strong></>}
                   </p>
                 </div>
               </Link>
             </div>
           );
         })}
-        {categorias.length === 0 && <p role="status">No hay categorías disponibles.</p>}
+        {categorias.length === 0 && <p role="status">{t("No hay categorías disponibles.")}</p>}
       </div>
     </section>
   );

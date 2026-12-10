@@ -2,10 +2,12 @@ import { useState } from "react";
 import CampoContraseña from "../components/CampoContraseña";
 import { authApi } from "../api/servicios";
 import { mensajeError } from "../api/cliente";
+import { useTranslation } from "../context/LanguageContext";
 
 // Envía PUT /api/v1/auth/password con el token del usuario conectado.
 // El backend compara la contraseña actual con el hash BCrypt antes de cambiarla.
 function CambiarPassword() {
+  const { t } = useTranslation();
   const [passwordActual, setPasswordActual] = useState("");
   const [nuevaPassword, setNuevaPassword] = useState("");
   const [confirmarPassword, setConfirmarPassword] = useState("");
@@ -44,11 +46,11 @@ function CambiarPassword() {
 
   return (
     <div className="pagina-registro">
-      <h2>Cambiar contraseña</h2>
+      <h2>{t("Cambiar contraseña")}</h2>
 
       <form onSubmit={cambiarPassword}>
         <div className="grupo-formulario">
-          <label htmlFor="password-actual">Contraseña actual</label>
+          <label htmlFor="password-actual">{t("Contraseña actual")}</label>
           <CampoContraseña
             id="password-actual"
             value={passwordActual}
@@ -59,7 +61,7 @@ function CambiarPassword() {
         </div>
 
         <div className="grupo-formulario">
-          <label htmlFor="password-nueva">Nueva contraseña</label>
+          <label htmlFor="password-nueva">{t("Nueva contraseña")}</label>
           <CampoContraseña
             id="password-nueva"
             value={nuevaPassword}
@@ -71,7 +73,7 @@ function CambiarPassword() {
         </div>
 
         <div className="grupo-formulario">
-          <label htmlFor="password-confirmar">Confirmar nueva contraseña</label>
+          <label htmlFor="password-confirmar">{t("Confirmar nueva contraseña")}</label>
           <CampoContraseña
             id="password-confirmar"
             value={confirmarPassword}
@@ -82,10 +84,10 @@ function CambiarPassword() {
           />
         </div>
 
-        {error && <p className="mensaje-error" role="alert">{error}</p>}
-        {aviso && <p className="mensaje-exito" role="status">{aviso}</p>}
+        {error && <p className="mensaje-error" role="alert">{t(error)}</p>}
+        {aviso && <p className="mensaje-exito" role="status">{t(aviso)}</p>}
 
-        <button type="submit" disabled={enviando}>Guardar nueva contraseña</button>
+        <button type="submit" disabled={enviando}>{t("Guardar nueva contraseña")}</button>
       </form>
     </div>
   );

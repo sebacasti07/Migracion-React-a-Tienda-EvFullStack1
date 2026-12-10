@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useTranslation } from "../context/LanguageContext";
 import teclado from "../images/Teclado Mecanico.webp";
 import mouse from "../images/Mouse Gamer Pro.webp";
 import audifonos from "../images/Audífonos Inalámbricos.webp";
@@ -120,6 +121,7 @@ function BannerGamer() {
 
   const [actual, setActual] = useState(0);
   const [pausado, setPausado] = useState(false);
+  const { t } = useTranslation();
 
   // Avance automático cada 2 segundos; se detiene al pasar el mouse,
   // al enfocar un control o si la persona prefiere menos movimiento.
@@ -148,7 +150,7 @@ function BannerGamer() {
       className="banner"
       role="region"
       aria-roledescription="carrusel"
-      aria-label="Productos destacados"
+      aria-label={t("Productos destacados")}
       onMouseEnter={() => setPausado(true)}
       onMouseLeave={() => setPausado(false)}
       onFocus={() => setPausado(true)}
@@ -157,20 +159,20 @@ function BannerGamer() {
       <img
         className="banner-imagen"
         src={diapositiva.imagen}
-        alt={diapositiva.alt}
+        alt={t(diapositiva.alt)}
       />
 
       <div className="banner-texto">
-        <h2>{diapositiva.titulo}</h2>
-        <p>{diapositiva.texto}</p>
-        <p className="banner-precio">{diapositiva.precio}</p>
+        <h2>{t(diapositiva.titulo)}</h2>
+        <p>{t(diapositiva.texto)}</p>
+        <p className="banner-precio">{t(diapositiva.precio)}</p>
       </div>
 
       <button
         type="button"
         className="banner-control banner-anterior"
         onClick={anterior}
-        aria-label="Diapositiva anterior"
+        aria-label={t("Diapositiva anterior")}
       >
         &#8249;
       </button>
@@ -182,7 +184,7 @@ function BannerGamer() {
             type="button"
             className={i === actual ? "activo" : ""}
             onClick={() => setActual(i)}
-            aria-label={`Ir a ${d.titulo}`}
+            aria-label={t("Ir a {titulo}", { titulo: t(d.titulo) })}
             aria-current={i === actual}
           />
         ))}

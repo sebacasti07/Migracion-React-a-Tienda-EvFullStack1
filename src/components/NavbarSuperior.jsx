@@ -2,11 +2,14 @@ import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import logoInicio from "../images/logo-inicio-transparente.png";
 import { useAuth } from "../context/AuthContext";
 import { NOMBRE_ROL, ROLES } from "../utils/permisos";
+import { useTranslation } from "../context/LanguageContext";
+import SelectorIdioma from "./SelectorIdioma";
 
 function NavbarSuperior({ carrito = [] }) {
   const navigate = useNavigate();
   const location = useLocation();
   const { usuario, rol, puede, cerrarSesion } = useAuth();
+  const { t } = useTranslation();
   const contactoActivo = location.pathname === "/" && location.hash === "#contacto";
 
   // Cantidad total de productos en el carrito
@@ -34,39 +37,41 @@ function NavbarSuperior({ carrito = [] }) {
             {usuario ? (
               <>
                 <span className="enlace-cuenta saludo-cuenta" title={usuario.correo}>
-                  Hola, {usuario.nombre}
-                  <span className="insignia-rol">{NOMBRE_ROL[rol]}</span>
+                  {t("Hola, {nombre}", { nombre: usuario.nombre })}
+                  <span className="insignia-rol">{t(NOMBRE_ROL[rol])}</span>
                 </span>
                 {puede("panel.ver") && (
                   <NavLink className="enlace-cuenta" to="/admin">
-                    {rol === ROLES.VENDEDOR ? "Panel vendedor" : "Administración"}
+                    {t(rol === ROLES.VENDEDOR ? "Panel vendedor" : "Administración")}
                   </NavLink>
                 )}
                 {puede("cuenta.compras") && (
-                  <NavLink className="enlace-cuenta enlace-cuenta--una-linea" to="/mis-compras">Mis compras</NavLink>
+                  <NavLink className="enlace-cuenta enlace-cuenta--una-linea" to="/mis-compras">{t("Mis compras")}</NavLink>
                 )}
                 <NavLink className="enlace-cuenta enlace-cuenta--una-linea" to="/cambiar-password">
-                  Cambiar contraseña
+                  {t("Cambiar contraseña")}
                 </NavLink>
                 <button type="button" className="enlace-cuenta enlace-cuenta--una-linea boton-cerrar-sesion" onClick={salir}>
-                  Cerrar sesión
+                  {t("Cerrar sesión")}
                 </button>
               </>
             ) : (
               <>
-                <Link className="enlace-cuenta" to="/login">Iniciar sesión</Link>
-                <Link className="enlace-cuenta" to="/registro">Crear usuario</Link>
+                <Link className="enlace-cuenta" to="/login">{t("Iniciar sesión")}</Link>
+                <Link className="enlace-cuenta" to="/registro">{t("Crear usuario")}</Link>
               </>
             )}
           </div>
+
+          <SelectorIdioma />
 
           {/* El vendedor no compra, por eso no ve el carrito */}
           {rol !== ROLES.VENDEDOR && (
             <Link
               className="enlace-carrito"
               to="/carrito"
-              aria-label={`Ver carrito, ${cantidadProductos} productos`}
-              title="Ver carrito"
+              aria-label={t("Ver carrito, {cantidad} productos", { cantidad: cantidadProductos })}
+              title={t("Ver carrito")}
             >
               <span className="logo-carrito" aria-hidden="true">
                 <svg
@@ -90,21 +95,21 @@ function NavbarSuperior({ carrito = [] }) {
         </div>
 
         <div className="bloque-navegacion">
-          <nav aria-label="Navegación principal">
+          <nav aria-label={t("Navegación principal")}>
             <ul>
-              <li><NavLink to="/" end>Inicio</NavLink></li>
-              <li><NavLink to="/productos">Productos</NavLink></li>
-              <li><NavLink to="/categorias">Categorías</NavLink></li>
-              <li><NavLink to="/ofertas">Ofertas</NavLink></li>
-              <li><NavLink to="/nosotros">Nosotros</NavLink></li>
-              <li><NavLink to="/blogs">Blogs</NavLink></li>
+              <li><NavLink to="/" end>{t("Inicio")}</NavLink></li>
+              <li><NavLink to="/productos">{t("Productos")}</NavLink></li>
+              <li><NavLink to="/categorias">{t("Categorías")}</NavLink></li>
+              <li><NavLink to="/ofertas">{t("Ofertas")}</NavLink></li>
+              <li><NavLink to="/nosotros">{t("Nosotros")}</NavLink></li>
+              <li><NavLink to="/blogs">{t("Blogs")}</NavLink></li>
               <li>
                 <Link
                   to="/#contacto"
                   className={contactoActivo ? "active" : undefined}
                   aria-current={contactoActivo ? "page" : undefined}
                 >
-                  Contactos
+                  {t("Contactos")}
                 </Link>
               </li>
             </ul>
