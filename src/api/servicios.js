@@ -39,6 +39,11 @@ export const ordenesApi = {
   eliminar: (id) => cliente.delete(`/ordenes/${id}`)
 };
 
+export const webpayApi = {
+  crear: (datos) => cliente.post("/webpay/crear", datos).then((r) => r.data),
+  confirmar: (datos) => cliente.post("/webpay/confirmar", datos).then((r) => r.data)
+};
+
 export const usuariosApi = {
   listar: () => cliente.get("/usuarios").then((r) => r.data),
   crear: (datos) => cliente.post("/usuarios", datos).then((r) => r.data),

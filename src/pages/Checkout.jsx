@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import regionesComunas from "../data/regionesComunas";
 import { useAuth } from "../context/AuthContext";
-import { ordenesApi } from "../api/servicios";
+import { webpayApi } from "../api/servicios";
 import { mensajeError } from "../api/cliente";
 import { calcularTotal, precioUnitario } from "../utils/carrito";
 import { formatearPrecio } from "../utils/formato";
@@ -12,11 +12,9 @@ import { useTranslation } from "../context/LanguageContext";
 // CHECKOUT (paso de pago)
 // ==========================================
 // 1. Se precargan los datos del usuario conectado (nombre, correo, dirección).
-// 2. Al confirmar se envía POST /api/v1/ordenes con solo id y cantidad de cada producto.
-// 3. El backend valida stock, calcula el total y descuenta stock.
-//    - 201: se vacía el carrito y se va a /compra-exitosa/:id
-//    - 409/400: se va a /compra-fallida con el motivo
-function Checkout({ carrito, vaciarCarrito, recargarCatalogo }) {
+// 2. El backend crea la orden y la transacción de prueba de Webpay.
+// 3. El navegador envía el token al portal de pruebas de Transbank.
+function Checkout({ carrito }) {
   const { usuario } = useAuth();
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -57,17 +55,31 @@ function Checkout({ carrito, vaciarCarrito, recargarCatalogo }) {
 
     setEnviando(true);
     try {
-      const orden = await ordenesApi.crear({
+      const respuesta = await webpayApi.crear({
         ...form,
         items: carrito.map((item) => ({ productoId: item.id, cantidad: item.cantidad }))
       });
-      vaciarCarrito();
-      recargarCatalogo?.();
-      navigate(`/compra-exitosa/${orden.id}`, { replace: true, state: { orden } });
+      const { url, token } = respuesta ?? {};
+      if (!url || !token) {
+        throw new Error("La respuesta de Webpay no contiene la URL y el token de pago.");
+      }
+
+      const formularioWebpay = document.createElement("form");
+      formularioWebpay.method = "POST";
+      formularioWebpay.action = url;
+      formularioWebpay.hidden = true;
+
+      const campoToken = document.createElement("input");
+      campoToken.type = "hidden";
+      campoToken.name = "token_ws";
+      campoToken.value = token;
+      formularioWebpay.appendChild(campoToken);
+      document.body.appendChild(formularioWebpay);
+      formularioWebpay.submit();
     } catch (e) {
       if (!e.response || e.response.status >= 500) {
         // Error de conexión: se queda en el formulario para reintentar
-        setError(mensajeError(e));
+        setError(e.response ? mensajeError(e) : (e.message || mensajeError(e)));
         setEnviando(false);
         return;
       }
@@ -144,7 +156,7 @@ function Checkout({ carrito, vaciarCarrito, recargarCatalogo }) {
 
             <div className="d-flex flex-wrap gap-2 mt-4">
               <button type="submit" className="btn btn-warning btn-lg fw-bold" disabled={enviando}>
-                {enviando ? t("Procesando pago...") : t("Pagar ahora {precio}", { precio: formatearPrecio(total) })}
+                {enviando ? t("Conectando con Webpay...") : t("Pagar con Webpay (Prueba)")}
               </button>
               <Link to="/carrito" className="btn btn-outline-light btn-lg btn-volver-glass">{t("Volver al carrito")}</Link>
             </div>

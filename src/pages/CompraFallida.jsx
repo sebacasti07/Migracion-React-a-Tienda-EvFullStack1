@@ -5,8 +5,10 @@ import { useTranslation } from "../context/LanguageContext";
 // El carrito NO se vacía, así el cliente puede ajustar y volver a intentar.
 function CompraFallida() {
   const { t } = useTranslation();
-  const { state } = useLocation();
-  const motivo = t(state?.motivo ?? "No se pudo procesar el pago.");
+  const { state, search } = useLocation();
+  const errorParametro = new URLSearchParams(search).get("error");
+  const mensaje = state?.mensaje ?? errorParametro ?? state?.motivo;
+  const motivo = mensaje ?? t("No se pudo procesar el pago.");
 
   return (
     <section className="pagina-compra">
@@ -18,9 +20,9 @@ function CompraFallida() {
         </div>
       </div>
       <p>{t("Tu carrito sigue guardado. Revisa las cantidades y vuelve a intentarlo.")}</p>
-      <div className="d-flex flex-wrap gap-2">
+      <div className="pagina-compra__acciones d-flex flex-wrap gap-2">
         <Link to="/carrito" className="btn btn-warning fw-bold btn-volver-glass">{t("Volver al carrito")}</Link>
-        <Link to="/checkout" className="btn btn-outline-light">{t("Reintentar pago")}</Link>
+        <Link to="/checkout" className="btn btn-outline-light fw-bold btn-volver-glass">{t("Reintentar pago")}</Link>
       </div>
     </section>
   );

@@ -7,7 +7,7 @@ import Ofertas from "../pages/Ofertas";
 import Checkout from "../pages/Checkout";
 import RutaProtegida from "../components/RutaProtegida";
 import { AuthProvider } from "../context/AuthContext";
-import { authApi, ordenesApi, productosApi } from "../api/servicios";
+import { authApi, productosApi, webpayApi } from "../api/servicios";
 import { guardarSesion, leerSesion } from "../utils/sesion";
 
 // USO DE MOCKS
@@ -95,7 +95,7 @@ describe("Ofertas con productosApi simulado", () => {
   });
 });
 
-describe("Checkout con ordenesApi simulado", () => {
+describe("Checkout con webpayApi simulado", () => {
   const carrito = [{ ...productosDePrueba[0], cantidad: 2 }];
   const extra = [
     <Route key="ok" path="/compra-exitosa/:id" element={<h1>Compra exitosa</h1>} />,
@@ -110,24 +110,32 @@ describe("Checkout con ordenesApi simulado", () => {
     spyOn(authApi, "perfil").and.resolveTo(sesion.usuario);
   });
 
-  it("Envía solo id y cantidad, vacía el carrito y va a compra exitosa", async () => {
-    const crear = spyOn(ordenesApi, "crear").and.resolveTo({ id: 15, detalles: [] });
+  it("Envía los datos de despacho y los artículos al backend, y prepara el formulario de Transbank", async () => {
+    const crear = spyOn(webpayApi, "crear").and.resolveTo({ url: "https://webpay.example/commit", token: "token-prueba" });
+    spyOn(HTMLFormElement.prototype, "submit");
     const vaciar = jasmine.createSpy("vaciarCarrito");
     conRutas("/checkout", <Checkout carrito={carrito} vaciarCarrito={vaciar} />, extra);
 
-    await userEvent.click(await screen.findByRole("button", { name: /Pagar ahora/ }));
+    await userEvent.click(await screen.findByRole("button", { name: "Pagar con Webpay (Prueba)" }));
 
-    expect(await screen.findByRole("heading", { name: "Compra exitosa" })).toBeTruthy();
+    expect(HTMLFormElement.prototype.submit).toHaveBeenCalled();
     expect(crear.calls.mostRecent().args[0].items).toEqual([{ productoId: 1, cantidad: 2 }]);
-    expect(vaciar).toHaveBeenCalled();
+    expect(crear.calls.mostRecent().args[0]).toEqual(jasmine.objectContaining({
+      nombre: "Pedro",
+      apellidos: "González",
+      correo: "cliente@gmail.com",
+      calle: "Calle 1"
+    }));
+    expect(document.querySelector('form[action="https://webpay.example/commit"] input[name="token_ws"]').value).toBe("token-prueba");
+    expect(vaciar).not.toHaveBeenCalled();
   });
 
   it("Si la API responde 409 va a compra fallida y no vacía el carrito", async () => {
-    spyOn(ordenesApi, "crear").and.rejectWith({ response: { status: 409, data: { error: "Stock insuficiente" } } });
+    spyOn(webpayApi, "crear").and.rejectWith({ response: { status: 409, data: { error: "Stock insuficiente" } } });
     const vaciar = jasmine.createSpy("vaciarCarrito");
     conRutas("/checkout", <Checkout carrito={carrito} vaciarCarrito={vaciar} />, extra);
 
-    await userEvent.click(await screen.findByRole("button", { name: /Pagar ahora/ }));
+    await userEvent.click(await screen.findByRole("button", { name: "Pagar con Webpay (Prueba)" }));
 
     expect(await screen.findByRole("heading", { name: "Compra fallida" })).toBeTruthy();
     expect(vaciar).not.toHaveBeenCalled();

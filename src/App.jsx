@@ -18,6 +18,7 @@ import CarritoPage from "./pages/CarritoPage";
 import Checkout from "./pages/Checkout";
 import CompraExitosa from "./pages/CompraExitosa";
 import CompraFallida from "./pages/CompraFallida";
+import WebpayRetorno from "./pages/WebpayRetorno";
 import MisCompras from "./pages/MisCompras";
 import AccesoDenegado from "./pages/AccesoDenegado";
 import PieSitio from "./components/PieSitio";
@@ -203,7 +204,15 @@ function App() {
             }
           />
           <Route
-            path="/compra-exitosa/:id"
+            path="/webpay/retorno"
+            element={
+              <RutaProtegida roles={ROLES_COMPRA}>
+                <WebpayRetorno vaciarCarrito={vaciarCarrito} recargarCatalogo={catalogo.recargar} />
+              </RutaProtegida>
+            }
+          />
+          <Route
+            path="/compra-exitosa/:id?"
             element={<RutaProtegida roles={ROLES_COMPRA}><CompraExitosa /></RutaProtegida>}
           />
           <Route

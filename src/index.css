@@ -2827,6 +2827,66 @@ body {
   max-width: 1100px;
 }
 
+.pagina-compra__acciones {
+  align-items: center;
+}
+
+.pagina-compra__acciones .btn-volver-glass {
+  align-self: center;
+  flex: 0 0 auto;
+}
+
+.webpay-retorno {
+  align-items: center;
+  display: flex;
+  justify-content: center;
+  margin: 0 auto 48px;
+  max-width: 720px;
+  min-height: 40vh;
+}
+
+.webpay-retorno__tarjeta {
+  text-align: center;
+  width: 100%;
+}
+
+.webpay-retorno__tarjeta .spinner-border {
+  height: 2.5rem;
+  width: 2.5rem;
+}
+
+.webpay-comprobante {
+  border-color: rgba(255, 210, 63, 0.6);
+}
+
+.webpay-comprobante__datos {
+  display: grid;
+  gap: 14px 24px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.webpay-comprobante__datos div {
+  min-width: 0;
+}
+
+.webpay-comprobante__datos dt {
+  color: #ffd23f;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.8rem;
+  margin-bottom: 4px;
+}
+
+.webpay-comprobante__datos dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 640px) {
+  .webpay-comprobante__datos {
+    grid-template-columns: 1fr;
+  }
+}
+
 .tarjeta-categoria {
   color: inherit;
   transition: transform 0.15s, border-color 0.15s;
