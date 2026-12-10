@@ -80,7 +80,7 @@ module.exports = function (config) {
 
     browsers: ["NavegadorSinVentana"],
     customLaunchers: {
-      NavegadorSinVentana: { base: "ChromeHeadless", flags: ["--no-sandbox", "--disable-gpu"] }
+      NavegadorSinVentana: { base: "ChromeHeadless", flags: ["--no-sandbox", "--disable-gpu", "--window-size=1280,800"] }
     },
     client: { jasmine: { random: false }, clearContext: false },
     singleRun: true,
